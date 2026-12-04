@@ -66,10 +66,10 @@ body {
 ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.4); }
 
-/* Vertical Zoom Slider */
+/* Vertical Zoom Slider (estándar: writing-mode + direction; "slider-vertical" está obsoleto y genera avisos) */
 input[type=range][orient=vertical] {
-    writing-mode: bt-lr; 
-    -webkit-appearance: slider-vertical;
+    writing-mode: vertical-lr;
+    direction: rtl;
     width: 6px;
     height: 100px;
     background: rgba(255,255,255,0.2);
@@ -78,8 +78,89 @@ input[type=range][orient=vertical] {
     cursor: pointer;
 }
 
-/* Loading Screen */
-#loader { transition: opacity 0.5s ease-out; }
+/* Loading Screen
+   Estilos propios (no Tailwind) para que la pantalla de carga y el error se vean
+   bien aunque el CDN de Tailwind no cargue. */
+#loader {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #111827;
+    color: #fff;
+    padding: 1rem;
+    transition: opacity 0.5s ease-out;
+}
+
+#load-error {
+    display: none;
+    max-width: 26rem;
+    width: 100%;
+    text-align: center;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(248, 113, 113, 0.4);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+}
+#loader.is-error #load-error { display: block; }
+#loader.is-error .loader-spinner,
+#loader.is-error #ui-loading-title,
+#loader.is-error #ui-loading-desc { display: none; }
+
+#load-error-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin: 0 0 0.5rem;
+    color: #fecaca;
+}
+#load-error-msg {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #d1d5db;
+    margin: 0 0 1.25rem;
+}
+#load-error-retry {
+    font: inherit;
+    font-weight: 700;
+    color: #fff;
+    background: #2563eb;
+    border: 0;
+    border-radius: 0.75rem;
+    padding: 0.7rem 1.75rem;
+    min-height: 44px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+#load-error-retry:hover { background: #1d4ed8; }
+#load-error-retry:focus-visible,
+.load-error-lang button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+
+.load-error-lang {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+.load-error-lang button {
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #9ca3af;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    padding: 0.35rem 0.8rem;
+    min-height: 32px;
+    cursor: pointer;
+}
+.load-error-lang button[aria-pressed="true"] {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.6);
+}
 
 /* Owl SVG Animations */
 @keyframes float-owl {

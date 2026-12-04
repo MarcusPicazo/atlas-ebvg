@@ -26,6 +26,11 @@ Access the live application here: [https://marcuspicazo.github.io/3d-world-explo
 * **3D Rendering:** **Three.js** & **Globe.gl** for high-performance rendering, geographical data mapping, and custom polygon extrusions.
 * **UI/UX & Styling:** **Tailwind CSS** for rapid, responsive utility-first design, featuring glassmorphism elements, paired with **Lucide Icons**.
 
+### Data Sources
+* **Continent population:** UN DESA, *World Population Prospects 2024* (mid-2024 estimates). "North America" includes Central America and the Caribbean.
+* **Country population and GDP:** Natural Earth v5.1.2 (`POP_EST`/`POP_YEAR`, `GDP_MD`/`GDP_YEAR`), based on World Bank data, mostly from 2019.
+* **Map:** Natural Earth 1:110m Admin 0 – Countries (public domain).
+
 ### How to Run Locally
 1. Clone the repository.
 2. Run `npm install` to load local dependencies.
@@ -50,6 +55,11 @@ Puedes probar el explorador mundial en vivo aquí: [https://marcuspicazo.github.
 * **Lógica Central:** HTML5, JavaScript (Vanilla ES6+), manipulación del DOM y manejo asíncrono de datos (Natural Earth GeoJSON).
 * **Renderizado 3D:** **Three.js** y **Globe.gl** para visualización de alto rendimiento, mapeo geográfico y extrusión de polígonos.
 * **UI/UX y Estilos:** Diseño responsivo y moderno utilizando **Tailwind CSS** (efectos glassmorphism) y **Lucide Icons** para una interfaz limpia.
+
+### Fuentes de los Datos
+* **Población por continente:** ONU DESA, *World Population Prospects 2024* (estimaciones a mitad de 2024). "América del Norte" incluye Centroamérica y el Caribe.
+* **Población y PIB por país:** Natural Earth v5.1.2 (`POP_EST`/`POP_YEAR`, `GDP_MD`/`GDP_YEAR`), con datos del Banco Mundial, en su mayoría de 2019.
+* **Mapa:** Natural Earth 1:110m Admin 0 – Countries (dominio público).
 
 ### Cómo Ejecutarlo Localmente
 1. Clona el repositorio.
