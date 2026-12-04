@@ -1,8 +1,12 @@
-// Initialize Icons
-lucide.createIcons();
+// Lucide es solo decorativo: si su CDN falla, el atlas debe seguir funcionando
+const refreshIcons = () => {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+};
+refreshIcons();
 
 // --- i18n TRANSLATION SYSTEM ---
-let currentLang = 'es'; // Default language
+// Idioma inicial: el del navegador (lo detecta boot.js); español si no es inglés
+let currentLang = (window.AtlasBoot && window.AtlasBoot.lang) || 'es';
 
 const translations = {
     es: {
@@ -25,7 +29,11 @@ const translations = {
         notAvailable: "Información detallada no disponible para esta región.",
         isoLbl: "Clasificación ISO:",
         gdpLbl: "PIB estimado:",
-        na: "N/A"
+        na: "N/A",
+        zoomIn: "Acercar",
+        zoomOut: "Alejar",
+        sourcesLbl: "Fuentes de los datos",
+        yearLbl: "año"
     },
     en: {
         loadingTitle: "Loading 3D Atlas...",
@@ -47,7 +55,11 @@ const translations = {
         notAvailable: "Detailed information not available for this region.",
         isoLbl: "ISO Classification:",
         gdpLbl: "Estimated GDP:",
-        na: "N/A"
+        na: "N/A",
+        zoomIn: "Zoom in",
+        zoomOut: "Zoom out",
+        sourcesLbl: "Data sources",
+        yearLbl: "year"
     }
 };
 
@@ -56,7 +68,7 @@ const continentData = {
     'Africa': {
         color: '#FF9F1C', 
         name: { es: 'África', en: 'Africa' },
-        pop: { es: '1,400 millones (Aprox)', en: '1.4 billion (Approx)' },
+        pop: { es: '1,520 millones (2024, aprox.)', en: '1.52 billion (2024, approx.)' },
         area: { es: '30.37 millones km²', en: '30.37 million km²' },
         history: { 
             es: 'Conocida universalmente como la cuna de la humanidad, África es el continente con mayor diversidad genética e historia fósil. Albergó grandes imperios como el Antiguo Egipto, Mali y Cartago. Hoy es una de las regiones con mayor crecimiento demográfico y cultural del planeta.',
@@ -70,7 +82,7 @@ const continentData = {
     'Asia': {
         color: '#E71D36',
         name: { es: 'Asia', en: 'Asia' },
-        pop: { es: '4,700 millones (Aprox)', en: '4.7 billion (Approx)' },
+        pop: { es: '4,810 millones (2024, aprox.)', en: '4.81 billion (2024, approx.)' },
         area: { es: '44.58 millones km²', en: '44.58 million km²' },
         history: {
             es: 'El continente más grande y poblado. Cuna de civilizaciones antiguas como Mesopotamia, el Valle del Indo y China. Es el hogar de las principales religiones del mundo y actualmente el motor económico e industrial del mundo contemporáneo.',
@@ -84,7 +96,7 @@ const continentData = {
     'Europe': {
         color: '#FACC15',
         name: { es: 'Europa', en: 'Europe' },
-        pop: { es: '746 millones (Aprox)', en: '746 million (Approx)' },
+        pop: { es: '745 millones (2024, aprox.)', en: '745 million (2024, approx.)' },
         area: { es: '10.18 millones km²', en: '10.18 million km²' },
         history: {
             es: 'Actor central en la historia mundial. Cuna de la civilización occidental a través de Grecia y Roma, experimentó el Renacimiento y la Revolución Industrial. Hoy destaca por la integración pacífica a través de la Unión Europea.',
@@ -98,7 +110,7 @@ const continentData = {
     'North America': {
         color: '#10B981',
         name: { es: 'América del Norte', en: 'North America' },
-        pop: { es: '600 millones (Aprox)', en: '600 million (Approx)' },
+        pop: { es: '612 millones (2024, aprox.)', en: '612 million (2024, approx.)' },
         area: { es: '24.71 millones km²', en: '24.71 million km²' },
         history: {
             es: 'Habitada por diversas culturas indígenas (Mayas, Aztecas). Tras la colonización europea, surgieron naciones modernas industrializadas. Hoy es un centro clave de tecnología, innovación y economía a nivel mundial.',
@@ -112,7 +124,7 @@ const continentData = {
     'South America': {
         color: '#8338EC',
         name: { es: 'América del Sur', en: 'South America' },
-        pop: { es: '430 millones (Aprox)', en: '430 million (Approx)' },
+        pop: { es: '436 millones (2024, aprox.)', en: '436 million (2024, approx.)' },
         area: { es: '17.84 millones km²', en: '17.84 million km²' },
         history: {
             es: 'Hogar del Imperio Inca y la vasta selva Amazónica. Su historia está marcada por la colonización ibérica, resultando en un rico mestizaje. En el siglo XIX logró su independencia liderada por figuras como Bolívar.',
@@ -126,7 +138,7 @@ const continentData = {
     'Oceania': {
         color: '#06B6D4',
         name: { es: 'Oceanía', en: 'Oceania' },
-        pop: { es: '43 millones (Aprox)', en: '43 million (Approx)' },
+        pop: { es: '46 millones (2024, aprox.)', en: '46 million (2024, approx.)' },
         area: { es: '8.52 millones km²', en: '8.52 million km²' },
         history: {
             es: 'Compuesto por Australia, Nueva Zelanda y miles de islas. Habitada por aborígenes australianos (la cultura viva más antigua) y hábiles navegantes polinesios. Destaca por su biodiversidad endémica.',
@@ -140,7 +152,7 @@ const continentData = {
     'Antarctica': {
         color: '#F8F9FA',
         name: { es: 'Antártida', en: 'Antarctica' },
-        pop: { es: '1,000 - 5,000 (Investigadores)', en: '1,000 - 5,000 (Researchers)' },
+        pop: { es: '1,000 - 5,000 (investigadores, según la temporada)', en: '1,000 - 5,000 (researchers, depending on season)' },
         area: { es: '14.20 millones km²', en: '14.20 million km²' },
         history: {
             es: 'El continente más austral y frío. No tiene población indígena permanente. Gracias al Tratado Antártico (1959), es un continente desmilitarizado, reservado para la paz y la investigación científica.',
@@ -150,6 +162,38 @@ const continentData = {
             es: ['Descubrimiento oficial en 1820', 'Expedición de Amundsen al Polo Sur en 1911', 'Firma del Tratado Antártico (1959)'],
             en: ['Official discovery in 1820', 'Amundsen\'s expedition to the South Pole in 1911', 'Signing of the Antarctic Treaty (1959)']
         }
+    }
+};
+
+// --- DATA SOURCES (se muestran en el panel) ---
+// Población de continentes: ONU, World Population Prospects 2024 (estimación a mitad de 2024).
+//   "América del Norte" = Norteamérica + Centroamérica + Caribe (385 + 183 + 44 millones), como en Natural Earth.
+// Superficies de continentes: valores de referencia geográfica habituales (no cambian con los años).
+// Países: atributos POP_EST/POP_YEAR y GDP_MD/GDP_YEAR del GeoJSON de Natural Earth v5.1.2 (datos del Banco Mundial, mayoría 2019).
+const GEOJSON_URL = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_110m_admin_0_countries.geojson';
+
+const dataSources = {
+    continentPop: {
+        es: 'Población: ONU, World Population Prospects 2024 (estimación 2024).',
+        en: 'Population: UN, World Population Prospects 2024 (2024 estimate).'
+    },
+    continentArea: {
+        es: 'Superficie: valores geográficos de referencia (aproximados).',
+        en: 'Area: standard geographic reference values (approximate).'
+    },
+    antarcticaPop: {
+        es: 'Población: personal de bases de investigación; varía entre invierno y verano (COMNAP).',
+        en: 'Population: research station staff; varies between winter and summer (COMNAP).'
+    },
+    countryPop: (year, lang) => lang === 'es'
+        ? `Población: Natural Earth v5.1.2 con datos del Banco Mundial (${year || 's/f'}).`
+        : `Population: Natural Earth v5.1.2 using World Bank data (${year || 'n.d.'}).`,
+    countryGdp: (year, lang) => lang === 'es'
+        ? `PIB: Natural Earth v5.1.2 con datos del Banco Mundial (${year || 's/f'}), en millones de USD.`
+        : `GDP: Natural Earth v5.1.2 using World Bank data (${year || 'n.d.'}), in millions of USD.`,
+    borders: {
+        es: 'Mapa: Natural Earth, escala 1:110 millones (dominio público).',
+        en: 'Map: Natural Earth, 1:110 million scale (public domain).'
     }
 };
 
@@ -202,8 +246,17 @@ const getRussiaMaterial = (isHovered) => {
     ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 512);
     return new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(canvas), color: isHovered ? 0xffffff : 0xcccccc });
 };
-const matRussiaNormal = getRussiaMaterial(false);
-const matRussiaHover = getRussiaMaterial(true);
+// Se crean al iniciar el globo (cuando THREE ya cargó), no al leer este archivo
+let matRussiaNormal = null;
+let matRussiaHover = null;
+
+// Clave única de país: algunos (Francia, Noruega) traen ISO_A3 = '-99' en Natural Earth;
+// en ese caso se usa ISO_A3_EH y, si tampoco existe, el nombre.
+const countryKey = (p) => {
+    if (p.ISO_A3 && p.ISO_A3 !== '-99') return p.ISO_A3;
+    if (p.ISO_A3_EH && p.ISO_A3_EH !== '-99') return p.ISO_A3_EH;
+    return p.NAME;
+};
 
 const formatNumber = (num) => new Intl.NumberFormat(currentLang === 'es' ? 'es-ES' : 'en-US').format(num);
 
@@ -228,9 +281,9 @@ const getPolygonColor = d => {
         // En continentes, no hay excepciones. Se evalúa como cualquier otra zona del continente.
         isHovered = d.properties.CONTINENT === hoverTarget;
     } else {
-        isHovered = d.properties.ISO_A3 === hoverTarget || d.properties.NAME === hoverTarget;
+        isHovered = countryKey(d.properties) === hoverTarget;
         if (d.properties.NAME === 'Guayana Francesa' && hoverTarget === 'FRA') isHovered = true;
-        if (d.properties.ISO_A3 === 'FRA' && hoverTarget === 'Guayana Francesa') isHovered = true;
+        if (countryKey(d.properties) === 'FRA' && hoverTarget === 'Guayana Francesa') isHovered = true;
     }
     return isHovered ? adjustColor(baseColor, 40) : adjustColor(baseColor, -50);
 };
@@ -243,55 +296,83 @@ const getPolygonAltitude = d => {
     if (currentMode === 'continents') {
         isHovered = d.properties.CONTINENT === hoverTarget;
     } else {
-        isHovered = d.properties.ISO_A3 === hoverTarget || d.properties.NAME === hoverTarget;
+        isHovered = countryKey(d.properties) === hoverTarget;
         if (d.properties.NAME === 'Guayana Francesa' && hoverTarget === 'FRA') isHovered = true;
-        if (d.properties.ISO_A3 === 'FRA' && hoverTarget === 'Guayana Francesa') isHovered = true;
+        if (countryKey(d.properties) === 'FRA' && hoverTarget === 'Guayana Francesa') isHovered = true;
     }
     return isHovered ? HOVER_ALTITUDE : BASE_ALTITUDE;
 };
 
 // --- ZOOM CONTROLS ---
+// Altitud = distancia de la cámara sobre la superficie, en radios terrestres.
+// Límites: 0.3 (cerca, sin atravesar los países elevados al pasar el ratón) y 4 (todo el globo visible).
+const ZOOM_ALT_MIN = 0.3;
+const ZOOM_ALT_MAX = 4.0;
+const ZOOM_STEP = 0.7;      // cada clic acerca/aleja un 30 % (se siente igual cerca y lejos)
+const ZOOM_DURATION = 400;  // ms
+
 const setupZoomControls = () => {
     const zoomSlider = document.getElementById('zoom-slider');
-    const ALT_MIN = 0.05; 
-    const ALT_MAX = 8.0; 
+    const btnIn = document.getElementById('btn-zoom-in');
+    const btnOut = document.getElementById('btn-zoom-out');
+    const clampAlt = (alt) => Math.max(ZOOM_ALT_MIN, Math.min(ZOOM_ALT_MAX, alt));
+
+    // La rueda del ratón y el pellizco táctil respetan los mismos límites que los botones
+    const R = world.getGlobeRadius();
+    world.controls().minDistance = R * (1 + ZOOM_ALT_MIN);
+    world.controls().maxDistance = R * (1 + ZOOM_ALT_MAX);
+
+    // Altitud a la que vamos (no la actual): permite encadenar clics durante la animación
+    let targetAlt = null;
+    let targetTimer = null;
 
     let isDraggingSlider = false;
+    zoomSlider.addEventListener('pointerdown', () => isDraggingSlider = true);
+    window.addEventListener('pointerup', () => isDraggingSlider = false);
+    window.addEventListener('pointercancel', () => isDraggingSlider = false);
 
-    zoomSlider.addEventListener('mousedown', () => isDraggingSlider = true);
-    zoomSlider.addEventListener('touchstart', () => isDraggingSlider = true, {passive: true});
-    
-    window.addEventListener('mouseup', () => isDraggingSlider = false);
-    window.addEventListener('touchend', () => isDraggingSlider = false);
+    // Escala logarítmica: el deslizador se mueve parejo en todo el rango
+    const altToPercent = (alt) => (Math.log(ZOOM_ALT_MAX) - Math.log(clampAlt(alt))) / (Math.log(ZOOM_ALT_MAX) - Math.log(ZOOM_ALT_MIN)) * 100;
+    const percentToAlt = (pct) => Math.exp(Math.log(ZOOM_ALT_MAX) - (pct / 100) * (Math.log(ZOOM_ALT_MAX) - Math.log(ZOOM_ALT_MIN)));
+
+    const EPS = 0.001;
+    const updateButtons = (alt) => {
+        btnIn.disabled = alt <= ZOOM_ALT_MIN + EPS;
+        btnOut.disabled = alt >= ZOOM_ALT_MAX - EPS;
+    };
 
     const syncSlider = () => {
-        if (isDraggingSlider) return; 
-        
-        const currentAlt = world.pointOfView().altitude;
-        const clampedAlt = Math.max(ALT_MIN, Math.min(ALT_MAX, currentAlt));
-        zoomSlider.value = ((ALT_MAX - clampedAlt) / (ALT_MAX - ALT_MIN)) * 100;
+        const alt = world.pointOfView().altitude;
+        if (!isDraggingSlider) zoomSlider.value = altToPercent(alt);
+        updateButtons(targetAlt !== null ? targetAlt : alt);
+    };
+
+    const zoomTo = (alt, duration) => {
+        targetAlt = clampAlt(alt);
+        world.pointOfView({ altitude: targetAlt }, duration);
+        updateButtons(targetAlt);
+        clearTimeout(targetTimer);
+        targetTimer = setTimeout(() => { targetAlt = null; syncSlider(); }, duration + 50);
     };
 
     world.controls().addEventListener('change', syncSlider);
-    
-    zoomSlider.addEventListener('input', (e) => {
-        const percent = parseFloat(e.target.value);
-        const targetAlt = ALT_MAX - (percent / 100) * (ALT_MAX - ALT_MIN);
-        world.pointOfView({ altitude: targetAlt }, 0); 
-    });
 
-    document.getElementById('btn-zoom-in').addEventListener('click', () => {
-        world.pointOfView({ altitude: Math.max(ALT_MIN, world.pointOfView().altitude - 0.5) }, 500);
-    });
-    document.getElementById('btn-zoom-out').addEventListener('click', () => {
-        world.pointOfView({ altitude: Math.max(ALT_MAX, world.pointOfView().altitude + 0.5) }, 500);
-    });
+    zoomSlider.addEventListener('input', (e) => zoomTo(percentToAlt(parseFloat(e.target.value)), 0));
+
+    const currentTarget = () => (targetAlt !== null ? targetAlt : world.pointOfView().altitude);
+    btnIn.addEventListener('click', () => zoomTo(currentTarget() * ZOOM_STEP, ZOOM_DURATION));
+    btnOut.addEventListener('click', () => zoomTo(currentTarget() / ZOOM_STEP, ZOOM_DURATION));
+
+    syncSlider();
 };
 
 // --- INIT GLOBE ---
 const initGlobe = (data) => {
     const container = document.getElementById('globeViz');
-    
+
+    matRussiaNormal = getRussiaMaterial(false);
+    matRussiaHover = getRussiaMaterial(true);
+
     world = Globe()(container)
         .backgroundColor('rgba(0,0,0,0)') 
         .showAtmosphere(true)
@@ -330,7 +411,7 @@ const initGlobe = (data) => {
             return `<div class="custom-tooltip"><span class="text-white">${title}</span><br><span class="text-xs text-gray-400 font-normal">${subtitle}</span></div>`;
         })
         .onPolygonHover(polygon => {
-            hoverTarget = polygon ? (currentMode === 'continents' ? polygon.properties.CONTINENT : (polygon.properties.ISO_A3 !== '-99' ? polygon.properties.ISO_A3 : polygon.properties.NAME)) : null;
+            hoverTarget = polygon ? (currentMode === 'continents' ? polygon.properties.CONTINENT : countryKey(polygon.properties)) : null;
             world.polygonAltitude(world.polygonAltitude());
             world.polygonCapColor(world.polygonCapColor());
             world.polygonCapMaterial(world.polygonCapMaterial());
@@ -354,45 +435,94 @@ const initGlobe = (data) => {
 
     setupZoomControls();
 
-    setTimeout(() => {
-        document.getElementById('loader').style.opacity = '0';
-        setTimeout(() => document.getElementById('loader').remove(), 500);
-    }, 1000);
+    // Deja un momento para que se dibujen los polígonos antes de quitar la pantalla de carga
+    setTimeout(() => window.AtlasBoot && window.AtlasBoot.success(), 1000);
 
     window.addEventListener('resize', () => world.width(window.innerWidth).height(window.innerHeight));
 };
 
 // --- FETCH GEO DATA ---
-fetch('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson')
-    .then(res => res.json())
-    .then(geojson => {
-        const franceIndex = geojson.features.findIndex(f => f.properties.ISO_A3 === 'FRA' || f.properties.NAME === 'France');
-        if (franceIndex !== -1) {
-            const franceFeature = geojson.features[franceIndex];
-            if (franceFeature.geometry.type === 'MultiPolygon') {
-                const mainlandCoords = [], guianaCoords = [];
-                franceFeature.geometry.coordinates.forEach(poly => {
-                    const lng = poly[0][0][0];
-                    if (lng < -40 && lng > -60) guianaCoords.push(poly);
-                    else mainlandCoords.push(poly);
-                });
-                franceFeature.geometry.coordinates = mainlandCoords;
-                if (guianaCoords.length > 0) {
-                    const guianaFeature = JSON.parse(JSON.stringify(franceFeature));
-                    guianaFeature.geometry.coordinates = guianaCoords;
-                    guianaFeature.properties.NAME = 'Guayana Francesa';
-                    guianaFeature.properties.CONTINENT = 'South America';
-                    guianaFeature.properties.ISO_A3 = '-99';
-                    geojson.features.push(guianaFeature);
-                }
+const FETCH_TIMEOUT_MS = 15000;
+
+const prepareGeoData = (geojson) => {
+    if (!geojson || !Array.isArray(geojson.features) || geojson.features.length === 0) {
+        throw new Error('GeoJSON inválido');
+    }
+    const franceIndex = geojson.features.findIndex(f => f.properties.ISO_A3 === 'FRA' || f.properties.NAME === 'France');
+    if (franceIndex !== -1) {
+        const franceFeature = geojson.features[franceIndex];
+        if (franceFeature.geometry.type === 'MultiPolygon') {
+            const mainlandCoords = [], guianaCoords = [];
+            franceFeature.geometry.coordinates.forEach(poly => {
+                const lng = poly[0][0][0];
+                if (lng < -40 && lng > -60) guianaCoords.push(poly);
+                else mainlandCoords.push(poly);
+            });
+            franceFeature.geometry.coordinates = mainlandCoords;
+            if (guianaCoords.length > 0) {
+                const guianaFeature = JSON.parse(JSON.stringify(franceFeature));
+                guianaFeature.geometry.coordinates = guianaCoords;
+                guianaFeature.properties.NAME = 'Guayana Francesa';
+                guianaFeature.properties.CONTINENT = 'South America';
+                guianaFeature.properties.ISO_A3 = '-99';
+                guianaFeature.properties.ISO_A3_EH = '-99';
+                // Los datos de población/PIB de Natural Earth son de Francia entera, no de la Guayana
+                guianaFeature.properties.POP_EST = 0;
+                guianaFeature.properties.GDP_MD = 0;
+                geojson.features.push(guianaFeature);
             }
         }
-        const ttoIndex = geojson.features.findIndex(f => f.properties.ISO_A3 === 'TTO' || f.properties.NAME === 'Trinidad and Tobago');
-        if (ttoIndex !== -1) geojson.features[ttoIndex].properties.CONTINENT = 'South America';
+    }
+    const ttoIndex = geojson.features.findIndex(f => f.properties.ISO_A3 === 'TTO' || f.properties.NAME === 'Trinidad and Tobago');
+    if (ttoIndex !== -1) geojson.features[ttoIndex].properties.CONTINENT = 'South America';
+    return geojson.features;
+};
 
-        countriesData = geojson.features;
-        initGlobe(countriesData);
-    });
+let loadController = null;
+
+const loadAtlas = () => {
+    // Sin Three.js o Globe.gl no hay globo: boot.js ya mostró el error de librerías
+    if (typeof window.Globe !== 'function' || typeof window.THREE === 'undefined') {
+        window.AtlasBoot && window.AtlasBoot.fail('libs');
+        return;
+    }
+
+    if (loadController) loadController.abort();
+    const controller = new AbortController();
+    loadController = controller;
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; controller.abort(); }, FETCH_TIMEOUT_MS);
+
+    fetch(GEOJSON_URL, { signal: controller.signal })
+        .then(res => {
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        })
+        .then(geojson => {
+            clearTimeout(timer);
+            countriesData = prepareGeoData(geojson);
+            try {
+                initGlobe(countriesData);
+            } catch (err) {
+                console.warn('[Atlas] No se pudo iniciar el globo 3D:', err);
+                window.AtlasBoot && window.AtlasBoot.fail('webgl');
+            }
+        })
+        .catch(err => {
+            clearTimeout(timer);
+            if (controller !== loadController) return; // petición reemplazada por un reintento
+            console.warn('[Atlas] Falló la carga del mapa:', timedOut ? 'tiempo límite' : err);
+            window.AtlasBoot && window.AtlasBoot.fail(timedOut ? 'timeout' : 'network');
+        });
+};
+
+if (window.AtlasBoot) window.AtlasBoot.setRetryHandler(() => {
+    // Si el globo ya existe (fallo posterior), recargar es lo más seguro
+    if (world) { window.location.reload(); return; }
+    loadAtlas();
+});
+
+loadAtlas();
 
 // --- UI LOGIC & i18n ---
 const panel = document.getElementById('info-panel');
@@ -430,6 +560,15 @@ const refreshInfoPanel = () => {
     const areaEl = document.getElementById('panel-area');
     const historyEl = document.getElementById('panel-history');
     const eventsEl = document.getElementById('panel-events');
+    const sourcesEl = document.getElementById('panel-sources');
+    const renderSources = (items) => {
+        sourcesEl.innerHTML = '';
+        items.forEach(text => {
+            const li = document.createElement('li');
+            li.textContent = text;
+            sourcesEl.appendChild(li);
+        });
+    };
 
     if (currentMode === 'continents') {
         const data = continentData[p.CONTINENT];
@@ -441,14 +580,22 @@ const refreshInfoPanel = () => {
             eventsEl.innerHTML = data.events[currentLang].map(evt => `<li class="mb-1">${evt}</li>`).join('');
             document.getElementById('ui-panel-area-lbl').innerText = t.areaLbl;
             document.getElementById('ui-panel-area-lbl').previousElementSibling.setAttribute('data-lucide', 'maximize');
+            renderSources([
+                (p.CONTINENT === 'Antarctica' ? dataSources.antarcticaPop : dataSources.continentPop)[currentLang],
+                dataSources.continentArea[currentLang],
+                dataSources.borders[currentLang]
+            ]);
         } else {
             titleEl.innerText = p.CONTINENT;
             historyEl.innerText = t.notAvailable;
             eventsEl.innerHTML = '';
+            renderSources([dataSources.borders[currentLang]]);
         }
     } else {
         titleEl.innerText = p.NAME;
-        popEl.innerText = p.POP_EST > 0 ? formatNumber(p.POP_EST) : t.unknown;
+        popEl.innerText = p.POP_EST > 0
+            ? `${formatNumber(p.POP_EST)}${p.POP_YEAR ? ` (${p.POP_YEAR})` : ''}`
+            : t.unknown;
         areaEl.innerText = continentData[p.CONTINENT] ? continentData[p.CONTINENT].name[currentLang] : p.CONTINENT;
         
         document.getElementById('ui-panel-area-lbl').innerText = t.continent;
@@ -463,12 +610,20 @@ const refreshInfoPanel = () => {
         } else {
             const contName = continentData[p.CONTINENT] ? continentData[p.CONTINENT].name[currentLang] : p.CONTINENT;
             historyEl.innerHTML = staticCountryText.generic.history(p.NAME, contName, currentLang);
-            const gdpStr = p.GDP_MD_EST ? formatNumber(p.GDP_MD_EST) + ' M USD' : t.na;
-            const isoStr = p.ISO_A3 !== '-99' ? p.ISO_A3 : t.na;
+            // Natural Earth v5 usa GDP_MD (antes GDP_MD_EST, por eso el PIB salía siempre "N/A")
+            const gdp = p.GDP_MD || p.GDP_MD_EST;
+            const gdpStr = gdp > 0 ? `${formatNumber(gdp)} M USD${p.GDP_YEAR ? ` (${p.GDP_YEAR})` : ''}` : t.na;
+            const key = countryKey(p);
+            const isoStr = key !== p.NAME ? key : t.na;
             eventsEl.innerHTML = staticCountryText.generic.events(isoStr, gdpStr, currentLang).map(e => `<li class="mb-1">${e}</li>`).join('');
         }
+        const countrySources = [];
+        if (p.POP_EST > 0) countrySources.push(dataSources.countryPop(p.POP_YEAR, currentLang));
+        if (p.NAME !== 'Guayana Francesa' && p.NAME !== 'Russia' && (p.GDP_MD || p.GDP_MD_EST) > 0) countrySources.push(dataSources.countryGdp(p.GDP_YEAR, currentLang));
+        countrySources.push(dataSources.borders[currentLang]);
+        renderSources(countrySources);
     }
-    lucide.createIcons();
+    refreshIcons();
 };
 
 // --- LANGUAGE SWITCHER ---
@@ -486,6 +641,13 @@ const setLanguage = (lang) => {
     document.getElementById('ui-panel-pop-lbl').innerText = t.popLbl;
     document.getElementById('ui-owl-says').innerText = t.owlSays;
     document.getElementById('ui-key-facts').innerText = t.keyFacts;
+    document.getElementById('ui-sources-lbl').innerText = t.sourcesLbl;
+    ['in', 'out'].forEach(dir => {
+        const btn = document.getElementById(`btn-zoom-${dir}`);
+        const label = dir === 'in' ? t.zoomIn : t.zoomOut;
+        btn.title = label;
+        btn.setAttribute('aria-label', label);
+    });
 
     document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.classList.remove('opacity-100', 'grayscale-0', 'scale-110', 'border-white/50');
@@ -497,11 +659,17 @@ const setLanguage = (lang) => {
 
     if (world) world.polygonLabel(world.polygonLabel());
     refreshInfoPanel();
-    lucide.createIcons();
+    refreshIcons();
+
+    // Mantiene el mensaje de error (si lo hay) en el mismo idioma
+    if (window.AtlasBoot && window.AtlasBoot.lang !== lang) window.AtlasBoot.setLang(lang);
 };
+
+// Si el usuario cambia el idioma desde la pantalla de error, se aplica a toda la app
+if (window.AtlasBoot) window.AtlasBoot.onLangChange = (lang) => { if (lang !== currentLang) setLanguage(lang); };
 
 document.getElementById('btn-lang-es').addEventListener('click', () => setLanguage('es'));
 document.getElementById('btn-lang-en').addEventListener('click', () => setLanguage('en'));
 
 // Init language state
-setLanguage('es');
+setLanguage(currentLang);
